@@ -1,0 +1,58 @@
+Deploying to App "gazetrace"
+→ Uploading files
+✓ Files uploaded in 0.3s
+
+DeploymentID 9mair5ez2b created in Environment preview!
+  Visit:    URL Pending
+  Monitor:  https://us-west-2.console.aws.amazon.com/amplifygen3/apps/gazetrace/deployments/preview/9mair5ez2b
+The deployment URL will be shown once the deployment completes.
+  → Queued...
+  → In progress...
+2026-12-09T09:01:43.393000Z - [auth] LOG: validated: providers=none; trusted origins=default (the branch's own origin); OAuth callbacks: none; email=on
+2026-12-09T09:01:43.447000Z - [migrate] LOG: statement: -- create reading sessions\n-- One row per completed reading test. Gaze analysis runs entirely in the browser;\n-- only the derived session (fixations, word layout, metrics) is stored here.\ncreate table public.reading_sessions (\n  id bigint generated always as identity primary key,\n  owner_id text not null default auth.uid(),\n  passage_id text not null,\n  passage_title text not null,\n  word_count integer not null,\n  wpm numeric(6,1),\n  fixations_per_100 numeric(6,1),\n  regression_rate numeric(5,1),\n  avg_fixation_ms numeric(6,1),\n  accuracy_deg numeric(4,2),\n  source text not null default 'webcam' check (source in ('webcam', 'mouse', 'demo')),\n  payload jsonb not null,\n  created_at timestamptz not null default now()\n);\n\ncreate index reading_sessions_owner_created_idx on public.reading_sessions (owner_id, created_at desc);\n\nalter table public.reading_sessions enable row level security;\n\ncreate policy "own_select" on public.reading_sessions for select to authenticated\n  using ((select auth.uid()) = owner_id);\ncreate policy "own_insert" on public.reading_sessions for insert to authenticated\n  with check ((select auth.uid()) = owner_id);\ncreate policy "own_delete" on public.reading_sessions for delete to authenticated\n  using ((select auth.uid()) = owner_id);\n\ngrant select, insert, delete on public.reading_sessions to authenticated;\n
+2026-12-09T09:01:43.473000Z - [migrate] NOTICE: amplify: row level security auto-enabled on public.reading_sessions; add a policy or it returns no rows to anon/authenticated
+  ✓ Migrations applied in 23s (1 applied)
+  ✓ Built in 6.6s
+2026-12-09T09:02:07.077880Z - > npm ci
+2026-12-09T09:02:10.902258Z - added 137 packages in 4s
+2026-12-09T09:02:10.903288Z - npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+2026-12-09T09:02:10.903297Z - npm warn install-scripts   core-js@3.51.0 (postinstall: node -e "try{require('./postinstall')}catch(e){}")
+2026-12-09T09:02:10.903301Z - npm warn install-scripts
+2026-12-09T09:02:10.903304Z - npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-09T09:02:11.997477Z - > npm run build
+2026-12-09T09:02:12.088222Z - > gazetrace@1.0.0 build
+2026-12-09T09:02:12.088234Z - > tsc -b && vite build
+2026-12-09T09:02:12.626871Z - [36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+2026-12-09T09:02:12.636888Z - transforming...
+2026-12-09T09:02:12.733881Z - [32m✓[0m 563 modules transformed.
+2026-12-09T09:02:12.769858Z - rendering chunks...
+2026-12-09T09:02:12.855749Z - computing gzip size...
+2026-12-09T09:02:12.863436Z - [2mdist/[0m[32mindex.html                        [0m[1;2m  0.69 kB[0m[2m │ gzip:   0.41 kB[0m
+2026-12-09T09:02:12.863449Z - [2mdist/[0m[2massets/[0m[35mindex-B8ld6dLS.css         [0m[1;2m  7.73 kB[0m[2m │ gzip:   2.61 kB[0m
+2026-12-09T09:02:12.863451Z - [2mdist/[0m[2massets/[0m[36mwriteKey-5cUeF4ih.js       [0m[1;2m  0.98 kB[0m[2m │ gzip:   0.58 kB[0m
+2026-12-09T09:02:12.863453Z - [2mdist/[0m[2massets/[0m[36mtransport-C_YC81ad.js      [0m[1;2m  2.52 kB[0m[2m │ gzip:   1.20 kB[0m
+2026-12-09T09:02:12.863454Z - [2mdist/[0m[2massets/[0m[36mmodule-Ex2hlb2M.js         [0m[1;2m  5.37 kB[0m[2m │ gzip:   2.44 kB[0m
+2026-12-09T09:02:12.863456Z - [2mdist/[0m[2massets/[0m[36mdist-es-BiMjgcWp.js        [0m[1;2m 10.68 kB[0m[2m │ gzip:   4.26 kB[0m
+2026-12-09T09:02:12.863458Z - [2mdist/[0m[2massets/[0m[36mindex.browser-Du0Gg4If.js  [0m[1;2m 15.18 kB[0m[2m │ gzip:   5.52 kB[0m
+2026-12-09T09:02:12.863459Z - [2mdist/[0m[2massets/[0m[36mindex.browser-BBX9Ee0v.js  [0m[1;2m 21.93 kB[0m[2m │ gzip:   8.18 kB[0m
+2026-12-09T09:02:12.863460Z - [2mdist/[0m[2massets/[0m[36mclient-DON7rGV4.js         [0m[1;2m 22.37 kB[0m[2m │ gzip:   7.85 kB[0m
+2026-12-09T09:02:12.863461Z - [2mdist/[0m[2massets/[0m[36mpurify.es-BE41VYJF.js      [0m[1;2m 30.46 kB[0m[2m │ gzip:  12.16 kB[0m
+2026-12-09T09:02:12.863462Z - [2mdist/[0m[2massets/[0m[36mindex.es-CzmnoTd0.js       [0m[1;2m151.30 kB[0m[2m │ gzip:  48.86 kB[0m
+2026-12-09T09:02:12.863473Z - [2mdist/[0m[2massets/[0m[36mvision_bundle-CtgnXa1F.js  [0m[1;2m153.52 kB[0m[2m │ gzip:  45.22 kB[0m
+2026-12-09T09:02:12.863475Z - [2mdist/[0m[2massets/[0m[36mhtml2canvas-B9fbT7AD.js    [0m[1;2m199.22 kB[0m[2m │ gzip:  46.48 kB[0m
+2026-12-09T09:02:12.863476Z - [2mdist/[0m[2massets/[0m[36mjspdf.es.min-BO5WtEgB.js   [0m[1;2m398.51 kB[0m[2m │ gzip: 129.45 kB[0m
+2026-12-09T09:02:12.863477Z - [2mdist/[0m[2massets/[0m[36mindex-Dq1pW2_d.js          [0m[1;2m471.18 kB[0m[2m │ gzip: 152.29 kB[0m
+2026-12-09T09:02:12.864741Z - [32m✓ built in 236ms[39m
+  ✓ Deployed in 1.5s
+  ✓ Deployment succeeded! (33s)
+
+DeploymentID 9mair5ez2b created in Environment preview!
+  Visit:    https://preview-n3ee--gazetrace.amplify.app
+  Monitor:  https://us-west-2.console.aws.amazon.com/amplifygen3/apps/gazetrace/deployments/preview/9mair5ez2b
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ Backend READY on branch source-upload: 1 migration applied (20261209083428_create_reading_sessions); /health answers 200 after 1s
+✓ https://preview-n3ee--gazetrace.amplify.app answers 200 after 1s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one for this app yet. The first db lint pulls the image once, and every deploy after it lints without a pull. To lint without a container, use a psql 16+ on this machine: set AWS_AMPLIFY_PSQL_BIN to its path, which every deploy reads, or pass --psql <path> to 'aws amplifygen3 db lint --env preview'.
+  Run it: aws amplifygen3 db lint --env preview
+exit=0

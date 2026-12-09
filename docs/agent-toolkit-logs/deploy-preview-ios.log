@@ -1,0 +1,19 @@
+Deploying to App "gazetrace"
+→ Uploading files
+✓ Files uploaded in 0.3s
+
+DeploymentID o7zkhofptz created in Environment preview!
+  Visit:    https://preview-n3ee--gazetrace.amplify.app
+  Monitor:  https://us-west-2.console.aws.amazon.com/amplifygen3/apps/gazetrace/deployments/preview/o7zkhofptz
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.8s (1 applied, 1 skipped)
+  ✓ Built in 3.5s
+  ✓ Deployed in 1.5s
+  ✓ Deployment succeeded! (16s)
+✓ Backend READY on branch source-upload: 1 migration applied (20261209092021_allow_ios_sources), 1 already applied; /health answers 200
+✓ https://preview-n3ee--gazetrace.amplify.app answers 200
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one for this app yet. The first db lint pulls the image once, and every deploy after it lints without a pull. To lint without a container, use a psql 16+ on this machine: set AWS_AMPLIFY_PSQL_BIN to its path, which every deploy reads, or pass --psql <path> to 'aws amplifygen3 db lint --env preview'.
+  Run it: aws amplifygen3 db lint --env preview
+The change reaches all visitors in about 5 to 10 seconds.

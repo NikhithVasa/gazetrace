@@ -1,0 +1,2 @@
+{"ok": true, "data": {"path": "/workspace/gazetrace/migrations/20261209083428_create_reading_sessions.sql", "filename": "20261209083428_create_reading_sessions.sql"}, "next_steps": ["Edit migrations/20261209083428_create_reading_sessions.sql with your SQL", "aws amplifygen3 local migration apply"]}
+exit=0

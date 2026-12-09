@@ -1,0 +1,25 @@
+Deploying to App "gazetrace"
+→ Uploading files
+✓ Files uploaded in 0.3s
+
+DeploymentID 4i6ori4g9f created in Environment production!
+  Visit:    URL Pending
+  Monitor:  https://us-west-2.console.aws.amazon.com/amplifygen3/apps/gazetrace/deployments/production/4i6ori4g9f
+The deployment URL will be shown once the deployment completes.
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 22s (1 applied)
+  ✓ Built in 4.8s
+  ✓ Deployed in 1.5s
+  ✓ Deployment succeeded! (31s)
+
+DeploymentID 4i6ori4g9f created in Environment production!
+  Visit:    https://gazetrace.amplify.app
+  Monitor:  https://us-west-2.console.aws.amazon.com/amplifygen3/apps/gazetrace/deployments/production/4i6ori4g9f
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ Backend READY on branch production: 1 migration applied (20261209083428_create_reading_sessions); /health answers 200 after 1s
+✓ https://gazetrace.amplify.app answers 200 after 1s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one for this app yet. The first db lint pulls the image once, and every deploy after it lints without a pull. To lint without a container, use a psql 16+ on this machine: set AWS_AMPLIFY_PSQL_BIN to its path, which every deploy reads, or pass --psql <path> to 'aws amplifygen3 db lint --env production'.
+  Run it: aws amplifygen3 db lint --env production
+exit=0

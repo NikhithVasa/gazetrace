@@ -35,3 +35,6 @@ ios/**/DerivedData/
 *.ipa
 *.mobileprovision
 *.p12
+
+# Agent Toolkit proof logs are part of the submission (scanned: no keys, passwords or tokens)
+!docs/agent-toolkit-logs/*.log

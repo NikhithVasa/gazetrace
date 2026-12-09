@@ -1,0 +1,11 @@
+PASS home renders 
+PASS demo report renders 
+PASS sign-up -> signed in smoke+<ts>@example.com
+PASS validation shown 
+PASS results page 
+PASS saved to account 
+PASS cloud history lists session rows=1
+PASS cloud session reopens 
+PASS sign out 
+PASS sign back in 
+errors: []

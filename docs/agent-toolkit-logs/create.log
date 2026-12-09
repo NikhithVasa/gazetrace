@@ -1,0 +1,32 @@
+GitHub account 'NikhithVasa' is not connected to Amplify.
+
+Connecting a GitHub account needs a browser, so it can't be done here (CI is set). From a desktop session:
+  1. Install the AWS Amplify GitHub App on 'NikhithVasa', the account or organization that owns the repository. Open this link:
+     https://us-west-2.console.aws.amazon.com/amplifygen3/create?provider=github&region=us-west-2&source=git
+  2. Run this command again.
+Nothing was created: no app, no IAM roles and no amplify.jsonc.
+exit=253
+Waiting for IAM role to become available...
+
+✓ App 'gazetrace' created successfully.
+
+Configuration file unchanged:
+    amplify.jsonc
+
+Website URL will be created after the first deployment.
+
+Environments created:
+  - preview  (default)
+  - production
+
+Next:
+  Deploy to preview:
+    aws amplifygen3 deploy
+  Deploy to production:
+    aws amplifygen3 deploy -e production
+  Change app settings (build commands, WAF):
+    aws amplifygen3 app edit
+
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+    aws agent-toolkit add-skill --skill-name aws-amplify
+exit=0

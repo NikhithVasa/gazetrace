@@ -1,0 +1,11 @@
+backend-config.json 200 True
+sign-in 200
+get-session 200 True
+token 200
+insert truedepth 201 [{'id': 3}]
+insert bogus source (expect 4xx) 400
+list 200 [(3, 'truedepth')]
+get 200 60
+anon list (expect [] or 4xx) 401 {"code":"42501","details":null,"hint":"The current role has no SELECT privilege on public.\"reading_sessions\". If this role should not reach it (private data), there is nothing to fix. Otherwise, in 
+delete 204
+sign-out 200

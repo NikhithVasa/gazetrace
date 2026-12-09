@@ -1,0 +1,1 @@
+{"ok": true, "data": {"path": "/workspace/gazetrace/migrations/20261209092021_allow_ios_sources.sql", "filename": "20261209092021_allow_ios_sources.sql"}, "next_steps": ["Edit migrations/20261209092021_allow_ios_sources.sql with your SQL", "aws amplifygen3 local migration apply"]}
