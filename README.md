@@ -52,6 +52,12 @@ docs/                         architecture, article draft, video script, Agent T
 
 ## iPhone app
 
+| iPhone: start | iPhone: demo report (scanpath) | iPhone: history | iPhone: account |
+|---|---|---|---|
+| ![iOS start](docs/screenshots/ios-sim-test.png) | ![iOS demo](docs/screenshots/ios-sim-demo.png) | ![iOS history](docs/screenshots/ios-sim-history.png) | ![iOS account](docs/screenshots/ios-sim-account.png) |
+
+Simulator captures from CI (no TrueDepth on the Simulator, so the start screen offers touch simulation).
+
 See **[ios/README.md](ios/README.md)** for installing on your own iPhone with Xcode and a free Apple ID (Personal Team), and the TestFlight path.
 CI: [![iOS](https://github.com/NikhithVasa/gazetrace/actions/workflows/ios.yml/badge.svg)](https://github.com/NikhithVasa/gazetrace/actions/workflows/ios.yml) [![Web](https://github.com/NikhithVasa/gazetrace/actions/workflows/web.yml/badge.svg)](https://github.com/NikhithVasa/gazetrace/actions/workflows/web.yml)
 
