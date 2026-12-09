@@ -135,7 +135,7 @@ actor BackendClient {
             "wpm": r1(m.wpm), "fixations_per_100": r1(m.fixationsPer100), "regression_rate": r1(m.regressionRate),
             "avg_fixation_ms": r1(m.avgFixationMs), "source": s.source, "payload": payloadObj,
         ]
-        row["accuracy_deg"] = s.calibration.map { ($0.accuracyDeg * 100).rounded() / 100 } ?? NSNull()
+        if let c = s.calibration { row["accuracy_deg"] = (c.accuracyDeg * 100).rounded() / 100 } else { row["accuracy_deg"] = NSNull() }
         let (d, _) = try await request("/rest/reading_sessions", method: "POST", query: [URLQueryItem(name: "select", value: "id")],
                                        body: json(row), auth: true, extraHeaders: ["Prefer": "return=representation"])
         let rows = try JSONSerialization.jsonObject(with: d) as? [[String: Any]]

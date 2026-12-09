@@ -12,7 +12,7 @@ struct TestFlowView: View {
     @State private var step: Step = .distance
     @State private var calibPoints: [CalibPoint] = []
     @State private var recorded: (samples: [GazeSample], eye: [EyeSample], blinks: [BlinkEvent], durationMs: Double)?
-    @State private var layout: Layout?
+    @State private var layout: GazeTraceKit.Layout?
     @State private var session: Session?
 
     var engine: GazeEngine { model.engine }
@@ -149,8 +149,10 @@ enum CalibrationGrid {
     static let validation: [(Double, Double)] = [(0.25, 0.2), (0.75, 0.2), (0.5, 0.5), (0.25, 0.8), (0.75, 0.8)]
 
     static func point(_ f: (Double, Double), in rect: CGRect) -> CGPoint {
-        let mx = 28.0, my = 56.0
-        return CGPoint(x: rect.minX + mx + f.0 * (rect.width - 2 * mx), y: rect.minY + my + f.1 * (rect.height - 2 * my))
+        let mx: CGFloat = 28, my: CGFloat = 56
+        let x: CGFloat = rect.minX + mx + CGFloat(f.0) * (rect.width - 2 * mx)
+        let y: CGFloat = rect.minY + my + CGFloat(f.1) * (rect.height - 2 * my)
+        return CGPoint(x: x, y: y)
     }
 }
 
@@ -258,7 +260,7 @@ struct ValidationView: View {
                     resultCard(title: "Calibration didn't get enough data", body: "Make sure your whole face is visible, the room is well lit, and you look at each dot.", ok: false)
                 } else if let q = result {
                     resultCard(title: String(format: "Accuracy %.1f° · %.0f pt", q.accuracyDeg, q.accuracyPx),
-                               body: String(format: "Precision %.0f pt · %d calibration points · %.0f cm away. %@", q.precisionPx, q.points, q.distanceCm,
+                               body: String(format: "Precision %.0f pt · %ld calibration points · %.0f cm away. %@", q.precisionPx, q.points, q.distanceCm,
                                             q.accuracyDeg <= 2.5 ? "Good enough for line-level and most word-level analysis." : "Lower than ideal — recalibrating usually helps."),
                                ok: true)
                 } else if index < 0 {

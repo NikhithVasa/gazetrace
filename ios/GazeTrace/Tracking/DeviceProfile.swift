@@ -38,6 +38,7 @@ enum DeviceProfile {
         }
     }
 
+    @MainActor
     static var modelName: String {
         var info = utsname()
         uname(&info)

@@ -8,9 +8,9 @@ struct ReadingView: View {
     @ObservedObject var engine: GazeEngine
     let passage: Passage
     var onNeedsRecalibration: () -> Void
-    var onDone: (Layout, (samples: [GazeSample], eye: [EyeSample], blinks: [BlinkEvent], durationMs: Double)) -> Void
+    var onDone: (GazeTraceKit.Layout, (samples: [GazeSample], eye: [EyeSample], blinks: [BlinkEvent], durationMs: Double)) -> Void
 
-    @State private var layout: Layout?
+    @State private var layout: GazeTraceKit.Layout?
     @State private var origin: CGPoint = .zero
     @State private var showGaze = false
     @State private var started = false
@@ -73,7 +73,7 @@ struct ReadingView: View {
     }
 
     @ViewBuilder
-    private func passageView(_ l: Layout) -> some View {
+    private func passageView(_ l: GazeTraceKit.Layout) -> some View {
         ZStack(alignment: .topLeading) {
             ForEach(l.words, id: \.i) { w in
                 Text(w.text)
@@ -98,8 +98,8 @@ struct ReadingView: View {
     }
 
     /// Largest font (24 → 14 pt) and line spacing that fit the passage on one screen.
-    static func fit(_ text: String, width: Double, height: Double) -> Layout {
-        var best: Layout?
+    static func fit(_ text: String, width: Double, height: Double) -> GazeTraceKit.Layout {
+        var best: GazeTraceKit.Layout?
         for fs in stride(from: 24.0, through: 14.0, by: -1) {
             for lh in [2.2, 2.0, 1.8] {
                 let font = UIFont.systemFont(ofSize: fs)

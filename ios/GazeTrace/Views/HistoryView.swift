@@ -123,8 +123,12 @@ struct AccountView: View {
         busy = true; error = nil
         defer { busy = false }
         do {
-            let u = creating ? try await model.backend.signUp(email: email, password: password, name: name)
-                             : try await model.backend.signIn(email: email, password: password)
+            let u: BackendUser?
+            if creating {
+                u = try await model.backend.signUp(email: email, password: password, name: name)
+            } else {
+                u = try await model.backend.signIn(email: email, password: password)
+            }
             model.user = u
             password = ""
             await model.refreshCloud()

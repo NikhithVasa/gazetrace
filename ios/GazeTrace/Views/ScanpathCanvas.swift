@@ -6,7 +6,7 @@ import GazeTraceKit
 struct ScanpathCanvas: View {
     enum Mode: String, CaseIterable, Identifiable { case scanpath = "Scanpath", heatmap = "Heat map"; var id: String { rawValue } }
 
-    let layout: Layout
+    let layout: GazeTraceKit.Layout
     let analysis: Analysis
     var upTo: Double = .infinity
     var mode: Mode = .scanpath
@@ -15,7 +15,7 @@ struct ScanpathCanvas: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let s = size.width / max(1, layout.width)
+            let s: Double = Double(size.width) / max(1, layout.width)
             let maxDwell = max(1, analysis.words.map(\.dwell).max() ?? 1)
 
             // dwell shading behind words (heat map) and the words themselves
@@ -24,8 +24,10 @@ struct ScanpathCanvas: View {
                 if mode == .heatmap, w.i < analysis.words.count {
                     let v = analysis.words[w.i].dwell / maxDwell
                     if v > 0 {
-                        ctx.fill(Path(roundedRect: r.insetBy(dx: -2 * s, dy: -1 * s), cornerRadius: 4 * s),
-                                 with: .color(Color(red: 0.96, green: (180 - 120 * v) / 255, blue: (60 - 30 * v) / 255).opacity(0.12 + 0.55 * v)))
+                        let g: Double = (180 - 120 * v) / 255
+                        let bl: Double = (60 - 30 * v) / 255
+                        let heat = Color(red: 0.96, green: g, blue: bl).opacity(0.12 + 0.55 * v)
+                        ctx.fill(Path(roundedRect: r.insetBy(dx: -2 * s, dy: -1 * s), cornerRadius: 4 * s), with: .color(heat))
                     }
                 }
                 ctx.draw(Text(w.text).font(.system(size: layout.fontSize * s)).foregroundColor(ink.opacity(mode == .scanpath ? 0.55 : 0.9)),
@@ -33,14 +35,15 @@ struct ScanpathCanvas: View {
             }
 
             let fix = analysis.fixations
-            func pt(_ f: Fixation) -> CGPoint { CGPoint(x: f.x * s, y: f.cy * s) }
+            func pt(_ f: Fixation) -> CGPoint { CGPoint(x: Double(f.x * s), y: Double(f.cy * s)) }
             func radius(_ f: Fixation) -> Double { max(4, min(22, 3 + f.dur.squareRoot() * 0.7)) * max(0.6, s) }
 
             if mode == .heatmap {
                 for f in fix where f.start <= upTo {
-                    let r = radius(f) * 2.2
+                    let r: Double = radius(f) * 2.2
                     let c = pt(f)
-                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)),
+                    let cx = Double(c.x), cy = Double(c.y)
+                    ctx.fill(Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)),
                              with: .radialGradient(Gradient(colors: [Color.red.opacity(min(0.6, 0.15 + f.dur / 900)), .clear]),
                                                    center: c, startRadius: 0, endRadius: r))
                 }
@@ -56,24 +59,27 @@ struct ScanpathCanvas: View {
                 ctx.stroke(path, with: .color(color.opacity(sc.kind == .returnSweep ? 0.5 : 0.9)),
                            style: StrokeStyle(lineWidth: (sc.kind.isRegression ? 2.2 : 1.4) * max(0.7, s), dash: sc.kind == .returnSweep ? [5, 4] : []))
                 // arrowhead
-                let ang = atan2(b.y - a.y, b.x - a.x)
-                let len = hypot(b.x - a.x, b.y - a.y)
+                let ax = Double(a.x), ay = Double(a.y), bx = Double(b.x), by = Double(b.y)
+                let ang: Double = atan2(by - ay, bx - ax)
+                let len: Double = hypot(bx - ax, by - ay)
                 if len > 12 {
-                    let tip = CGPoint(x: b.x - cos(ang) * radius(fix[sc.to]), y: b.y - sin(ang) * radius(fix[sc.to]))
-                    let h = 7 * max(0.7, s)
+                    let rr: Double = radius(fix[sc.to])
+                    let tx: Double = bx - cos(ang) * rr, ty: Double = by - sin(ang) * rr
+                    let h: Double = 7 * max(0.7, s)
                     var head = Path()
-                    head.move(to: tip)
-                    head.addLine(to: CGPoint(x: tip.x - h * cos(ang - 0.45), y: tip.y - h * sin(ang - 0.45)))
-                    head.addLine(to: CGPoint(x: tip.x - h * cos(ang + 0.45), y: tip.y - h * sin(ang + 0.45)))
+                    head.move(to: CGPoint(x: tx, y: ty))
+                    head.addLine(to: CGPoint(x: tx - h * cos(ang - 0.45), y: ty - h * sin(ang - 0.45)))
+                    head.addLine(to: CGPoint(x: tx - h * cos(ang + 0.45), y: ty - h * sin(ang + 0.45)))
                     head.closeSubpath()
                     ctx.fill(head, with: .color(color))
                 }
             }
             for (k, f) in fix.prefix(shown).enumerated() {
-                let r = radius(f), c = pt(f)
+                let r: Double = radius(f)
+                let c = pt(f)
                 let incoming = k > 0 ? analysis.saccades.first(where: { $0.to == k })?.kind : nil
                 let color = Theme.color(incoming)
-                let rect = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
+                let rect = CGRect(x: Double(c.x) - r, y: Double(c.y) - r, width: 2 * r, height: 2 * r)
                 ctx.fill(Path(ellipseIn: rect), with: .color(color.opacity(k == shown - 1 && upTo.isFinite ? 0.85 : 0.35)))
                 ctx.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: 1.2)
                 if showNumbers && r > 6 {
