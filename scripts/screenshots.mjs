@@ -26,8 +26,11 @@ await wait(9000)
 await page.getByRole('button', { name: 'Pause' }).click()
 const sp = page.locator('.svgwrap').first()
 await sp.screenshot({ path: `${out}/03-scanpath-replay-midway.png` })
-await page.locator('input[aria-label="Replay position"]').evaluate((el) => { el.value = el.max; el.dispatchEvent(new Event('input', { bubbles: true })) })
-await page.locator('input[aria-label="Replay position"]').fill(await page.locator('input[aria-label="Replay position"]').getAttribute('max'))
+await page.locator('input[aria-label="Replay position"]').evaluate((el) => {
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+  set.call(el, el.max)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+})
 await wait(300)
 await sp.screenshot({ path: `${out}/04-scanpath-complete.png` })
 await page.locator('.svgwrap').nth(1).screenshot({ path: `${out}/05-eye-movement-recording.png` })
@@ -47,7 +50,8 @@ for (let k = 0; k < 13; k++) {
   const t = page.locator('.calib-target')
   const b = await t.boundingBox()
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
-  if (k === 4) await shot('07-calibration')
+  if (k === 1) await shot('07-calibration')
+  if (k === 8) await shot('07b-calibration-progress')
   await t.click()
   await wait(1350)
 }

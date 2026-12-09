@@ -61,6 +61,7 @@ export function Calibration({ onDone, onCancel }: { onDone: (n: number) => void;
           <p className="small">Point {idx + 1} of {order.length} · Esc to cancel</p>
         </div>
       )}
+      {points.map((p, k) => <div key={`done${k}`} style={{ position: 'absolute', left: p.x - 4, top: p.y - 4, width: 8, height: 8, borderRadius: '50%', background: '#2dd4bf', opacity: 0.35 }} />)}
       {error && <div className="calib-help" style={{ top: '62%' }}><span className="pill bad">{error}</span></div>}
       {target && <button aria-label={`Calibration point ${idx + 1}`} className={`calib-target ${collecting ? 'collecting' : ''}`} style={{ left: tx, top: ty }} onClick={hit} key={idx} />}
     </div>
