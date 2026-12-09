@@ -58,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project GazeTrace.xcodeproj -scheme GazeTrace -configuration Debug \
-            -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO | tee ../xcodebuild-sim.log | grep -E "error:|warning: .*GazeTrace|BUILD" || true
+            -destination "generic/platform=iOS Simulator" -derivedDataPath ../DerivedData CODE_SIGNING_ALLOWED=NO | tee ../xcodebuild-sim.log | grep -E "error:|warning: .*GazeTrace|BUILD" || true
           grep -q "BUILD SUCCEEDED" ../xcodebuild-sim.log
 
       - name: Build app for iPhone hardware (compiles the ARKit path, no signing)
@@ -68,6 +68,29 @@ jobs:
           xcodebuild build -project GazeTrace.xcodeproj -scheme GazeTrace -configuration Release \
             -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | tee ../xcodebuild-device.log | grep -E "error:|BUILD" || true
           grep -q "BUILD SUCCEEDED" ../xcodebuild-device.log
+
+      - name: Launch in the Simulator and take screenshots
+        run: |
+          UDID=${{ steps.sim.outputs.udid }}
+          APP=$(find DerivedData/Build/Products -name GazeTrace.app -path "*iphonesimulator*" | head -1)
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p ios-screenshots
+          for tab in test demo history account; do
+            xcrun simctl terminate "$UDID" com.nikhithvasa.gazetrace 2>/dev/null || true
+            xcrun simctl launch "$UDID" com.nikhithvasa.gazetrace -tab "$tab"
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "ios-screenshots/sim-$tab.png"
+          done
+          ls -la ios-screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshots
+          path: ios-screenshots/*.png
 
       - name: Upload logs
         if: always()

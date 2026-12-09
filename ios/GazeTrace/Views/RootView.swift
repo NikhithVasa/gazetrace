@@ -3,17 +3,19 @@ import GazeTraceKit
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
+    /// `-tab demo|history|account` launch argument (used by CI screenshots)
+    @State private var tab: String = UserDefaults.standard.string(forKey: "tab") ?? "test"
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             NavigationStack { TestHomeView() }
-                .tabItem { Label("Test", systemImage: "eye") }
+                .tabItem { Label("Test", systemImage: "eye") }.tag("test")
             NavigationStack { DemoView() }
-                .tabItem { Label("Demo", systemImage: "play.rectangle") }
+                .tabItem { Label("Demo", systemImage: "play.rectangle") }.tag("demo")
             NavigationStack { HistoryView() }
-                .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
+                .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }.tag("history")
             NavigationStack { AccountView() }
-                .tabItem { Label("Account", systemImage: "person.crop.circle") }
+                .tabItem { Label("Account", systemImage: "person.crop.circle") }.tag("account")
         }
     }
 }
