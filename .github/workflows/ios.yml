@@ -80,10 +80,12 @@ jobs:
           for tab in test demo history account; do
             xcrun simctl terminate "$UDID" com.nikhithvasa.gazetrace 2>/dev/null || true
             xcrun simctl launch "$UDID" com.nikhithvasa.gazetrace -tab "$tab"
-            sleep 6
+            sleep 10
             xcrun simctl io "$UDID" screenshot "ios-screenshots/sim-$tab.png"
+            xcrun simctl spawn "$UDID" launchctl list | grep -q gazetrace && echo "$tab: app running" || echo "::warning::$tab: app not running (crash?)"
           done
           ls -la ios-screenshots
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i gazetrace || echo "no crash reports"
 
       - name: Upload screenshots
         if: always()

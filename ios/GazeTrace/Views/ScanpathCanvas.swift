@@ -36,7 +36,8 @@ struct ScanpathCanvas: View {
 
             let fix = analysis.fixations
             func pt(_ f: Fixation) -> CGPoint { CGPoint(x: Double(f.x * s), y: Double(f.cy * s)) }
-            func radius(_ f: Fixation) -> Double { max(4, min(22, 3 + f.dur.squareRoot() * 0.7)) * max(0.6, s) }
+            // sized by duration, relative to the type size so phone and desktop layouts both read well
+            func radius(_ f: Fixation) -> Double { max(3, layout.fontSize * s * (0.18 + min(0.42, f.dur / 1200))) }
 
             if mode == .heatmap {
                 for f in fix where f.start <= upTo {
@@ -80,9 +81,9 @@ struct ScanpathCanvas: View {
                 let incoming = k > 0 ? analysis.saccades.first(where: { $0.to == k })?.kind : nil
                 let color = Theme.color(incoming)
                 let rect = CGRect(x: Double(c.x) - r, y: Double(c.y) - r, width: 2 * r, height: 2 * r)
-                ctx.fill(Path(ellipseIn: rect), with: .color(color.opacity(k == shown - 1 && upTo.isFinite ? 0.85 : 0.35)))
+                ctx.fill(Path(ellipseIn: rect), with: .color(color.opacity(k == shown - 1 && upTo.isFinite ? 0.85 : 0.28)))
                 ctx.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: 1.2)
-                if showNumbers && r > 6 {
+                if showNumbers && r > 5.5 {
                     ctx.draw(Text("\(k + 1)").font(.system(size: max(7, min(12, r * 0.9)), weight: .bold)).foregroundColor(ink), at: c)
                 }
             }

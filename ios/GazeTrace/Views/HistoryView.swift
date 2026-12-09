@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import GazeTraceKit
 
@@ -142,7 +143,10 @@ struct DemoView: View {
 
     static func make(lookBack: Bool) -> Session {
         let p = Passages.all[3]
-        let l = TextLayout.synthetic(p.text, width: 380, fontSize: 17, left: 12)
+        let font = UIFont.systemFont(ofSize: 17)   // real font metrics, like the reading screen
+        let l = TextLayout.layout(text: p.text, width: 370, fontSize: 17, lineHeightFactor: 2.2, inset: 6) { w in
+            Double((w as NSString).size(withAttributes: [.font: font]).width)
+        }
         var o = SimOptions()
         o.noise = 10; o.seed = 21
         if lookBack { o.lookBack = (from: max(1, l.lines.count - 2), to: 1) }
