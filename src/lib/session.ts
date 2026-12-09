@@ -21,7 +21,7 @@ export interface Session {
   cloudId?: number
 }
 
-/** Round coordinates to keep stored sessions small (~40 KB per minute of reading). */
+/** Round coordinates to keep stored sessions small (well under 100 KB per minute of reading). */
 export function compact(s: Session): Session {
   const r = (v: number) => Math.round(v * 10) / 10
   return {
