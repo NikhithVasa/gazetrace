@@ -1,13 +1,15 @@
 {
   "name": "gazetrace",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
@@ -30,5 +32,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "GazeTrace: clinical-style reading eye-movement test in the browser (webcam), deployed on AWS Amplify Gen 3",
+  "license": "MIT"
 }

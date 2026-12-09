@@ -1,122 +1,54 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, NavLink, Route, Routes, Link } from 'react-router-dom'
+import { AuthProvider, useAuth } from './lib/auth'
+import { AuthModal } from './components/AuthModal'
+import { Home } from './pages/Home'
+import { TestFlow } from './pages/TestFlow'
+import { Results } from './pages/Results'
+import { Demo } from './pages/Demo'
+import { History } from './pages/History'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function Nav() {
+  const { user, checking, refresh, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <nav className="nav">
+      <Link to="/" className="brand"><img src="/favicon.svg" alt="" />GazeTrace</Link>
+      <NavLink to="/test" className="link">Take the test</NavLink>
+      <NavLink to="/demo" className="link">Demo report</NavLink>
+      <NavLink to="/history" className="link">History</NavLink>
+      <div className="spacer" />
+      {checking ? null : user ? (
+        <div className="row"><span className="small muted">{user.email}</span><button className="btn small ghost" onClick={signOut}>Sign out</button></div>
+      ) : (
+        <button className="btn small" onClick={() => setOpen(true)}>Sign in</button>
+      )}
+      {open && <AuthModal onClose={() => setOpen(false)} onAuthed={refresh} />}
+    </nav>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="shell">
+          <Nav />
+          <main>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/test" element={<TestFlow />} />
+              <Route path="/demo" element={<Demo />} />
+              <Route path="/results/:id" element={<Results />} />
+              <Route path="/history" element={<History />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </main>
+          <footer>
+            GazeTrace is an educational reading-screening aid, not a medical device, and does not diagnose any condition. Webcam tracking is less accurate than clinical infrared eye trackers. Video is processed on your device and never uploaded. Built for the AWS Amplify “Amplify Your Ideas” competition · MIT licensed.
+          </footer>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}

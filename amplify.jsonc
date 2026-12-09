@@ -9,6 +9,8 @@
     "build": "npm run build",
     "output_directory": "dist"
   },
+  // Client-side routes (/test, /demo, /results/:id, /history) are served index.html
+  "spa_fallback": "/index.html",
   "backend": {
     "auth": {
       "appName": "GazeTrace",
