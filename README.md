@@ -5,7 +5,7 @@ Read a short paragraph; GazeTrace tracks your eyes and replays every fixation, s
 
 > Built for the **AWS Amplify “Amplify Your Ideas” competition** · Category: **Social Good** (#social-good) · Deployed on **AWS Amplify Gen 3** (Basic plan, $0/month).
 
-- **Live app:** _<add the Amplify URL after deploy>_
+- **Live app:** https://gazetrace.amplify.app (preview environment: https://preview-n3ee--gazetrace.amplify.app)
 - **Demo video:** _<add YouTube link>_
 - **Article:** _<add AWS Builder Center link>_
 

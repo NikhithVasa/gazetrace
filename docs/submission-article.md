@@ -2,7 +2,7 @@
 
 *Category: **Social Good** (#social-good) · Built for the AWS Amplify "Amplify Your Ideas" competition*
 
-**Live app:** <LIVE_APP_URL> · **Code:** <GITHUB_REPO_URL> · **Demo video:** <VIDEO_URL>
+**Live app:** https://gazetrace.amplify.app · **Code:** <GITHUB_REPO_URL> · **Demo video:** <VIDEO_URL>
 
 ## The idea
 
@@ -34,13 +34,20 @@ The fix came from reading research on vertical drift correction. First, **stretc
 
 Webcam eye tracking is good enough for line-level and roughly word-level analysis if you design for its weaknesses: big type, generous line spacing, a strong calibration, drift correction, and honest accuracy reporting in degrees. It is not a clinical tracker, and the app is explicit about that. Next time I would collect a small labelled dataset with real readers (with consent) to tune thresholds and build age-appropriate reference ranges. I would also add binocular coordination metrics and an oral-reading mode with speech timing, and I would start the local Amplify stack in Docker on day one.
 
+## What's next
+
+- **A native iOS companion using ARKit face tracking.** Safari and other mobile browsers cannot access the iPhone's TrueDepth (Face ID) camera, so a web page on an iPhone falls back to the regular selfie camera. A small iOS app that uses ARKit's face and eye tracking (depth-based head pose plus per-eye gaze direction) should be considerably more accurate than any browser webcam approach. It would send the same gaze samples to the same Amplify backend, so the analysis and report would not change.
+- Reference ranges built from consented real-reader data, with age-appropriate norms.
+- Binocular coordination metrics and an oral-reading mode with speech timing.
+- Sharing a report with an eye-care professional through a private link.
+
 ## What it costs to run
 
 **$0 per month.** GazeTrace runs on the Amplify **Basic plan**. The frontend is a static Vite build on the CDN, and the backend is Amplify's managed Postgres, sign-in and Data API, all within the Basic allowances (100 GB transfer, 1M requests, and 100 BCU-hours plus 1 GB of storage per backend). I deliberately skipped Amazon Bedrock: the plain-language summary is rule-based and runs in the browser, so nothing in the app bills. A saved session is under 100 KB, so 1 GB holds more than 10,000 tests.
 
 ## Links
 
-- Live app: <LIVE_APP_URL>
+- Live app: https://gazetrace.amplify.app
 - Code (MIT): <GITHUB_REPO_URL>
 - Demo video: <VIDEO_URL>
 

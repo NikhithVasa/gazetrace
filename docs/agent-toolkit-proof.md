@@ -44,3 +44,13 @@ aws amplifygen3 create --git .            # creates the app from amplify.jsonc, 
 aws amplifygen3 deploy                    # preview: builds, applies migrations, prints the URL
 aws amplifygen3 deploy -e production      # after checking preview
 ```
+
+## 4. Deployment record (2026-12-09, Pacific time)
+
+```text
+$ aws amplifygen3 create          # app 'gazetrace' in account us-west-2, Basic plan; IAM role created by the CLI
+$ aws amplifygen3 deploy          # preview:    https://preview-n3ee--gazetrace.amplify.app  (1 migration applied)
+$ aws amplifygen3 deploy -e production   # production: https://gazetrace.amplify.app  (1 migration applied)
+```
+Logs: [create.log](agent-toolkit-logs/create.log), [deploy-preview.log](agent-toolkit-logs/deploy-preview.log), [deploy-production.log](agent-toolkit-logs/deploy-production.log), [smoke-preview.log](agent-toolkit-logs/smoke-preview.log), [smoke-production.log](agent-toolkit-logs/smoke-production.log) (headless-browser sign-up, test, cloud save, history, sign-out/in: all pass).
+GitHub auto-deploy still needs the Amplify Gen 3 GitHub App installed on NikhithVasa (browser step); until then deploys are `aws amplifygen3 deploy` from the CLI.
