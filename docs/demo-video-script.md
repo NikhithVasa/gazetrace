@@ -5,7 +5,7 @@
 **Description (must start with the hashtag):**
 
 > #AWSAmplifyCompetition GazeTrace is a clinical-style reading eye-movement test that runs in the browser with just a webcam, built for the AWS Amplify "Amplify Your Ideas" competition (Social Good). Calibrate, read a passage, and replay every fixation, saccade, return sweep and look-back word by word. Built with the AWS Agent Toolkit aws-amplify skill and deployed on AWS Amplify Gen 3 (Basic plan, $0/month). Not a medical device.
-> Live app: <LIVE_APP_URL> · Code: <GITHUB_REPO_URL> · Article: <ARTICLE_URL>
+> Live app: https://gazetrace.amplify.app · Code: https://github.com/NikhithVasa/gazetrace · Article: <ARTICLE_URL>
 
 Recording notes: screen recording plus a small face-cam bubble, voice-over, no copyrighted music (silence or a royalty-free track you have rights to). Avoid showing third-party logos other than AWS.
 

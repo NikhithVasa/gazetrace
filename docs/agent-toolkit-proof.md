@@ -54,3 +54,26 @@ $ aws amplifygen3 deploy -e production   # production: https://gazetrace.amplify
 ```
 Logs: [create.log](agent-toolkit-logs/create.log), [deploy-preview.log](agent-toolkit-logs/deploy-preview.log), [deploy-production.log](agent-toolkit-logs/deploy-production.log), [smoke-preview.log](agent-toolkit-logs/smoke-preview.log), [smoke-production.log](agent-toolkit-logs/smoke-production.log) (headless-browser sign-up, test, cloud save, history, sign-out/in: all pass).
 GitHub auto-deploy still needs the Amplify Gen 3 GitHub App installed on NikhithVasa (browser step); until then deploys are `aws amplifygen3 deploy` from the CLI.
+
+## 5. iPhone companion app on the same Amplify Gen 3 backend (2026-12-09, Pacific time)
+
+The coding agent re-read the aws-amplify skill before adding the iOS client:
+
+| Skill guidance | What it decided for the iPhone app |
+|---|---|
+| `SKILL.md`: a Swift app defaults to Gen 2, *"Gen 3 if asked, with a web frontend"* | The owner asked for Gen 3, and GazeTrace already has its web frontend, so the iOS app is a second client of the **same** Gen 3 backend. No Gen 2 resources and no second backend |
+| `backend-auth-data-api.md`: call `<endpoint>/rest/<table>` with `apikey` plus the user's Bearer JWT; sign in at `/auth/sign-in/email`, mint the JWT at `/auth/token` from the session cookie, and cache it for less than 15 minutes; write the flow by hand only where the SDK can't be installed | `ios/GazeTrace/Services/BackendClient.swift` does exactly this with `URLSession` (cookie storage), caching the JWT for 10 minutes and dropping it on a 401 |
+| Same doc: the backend trusts only its own origins (`trustedOrigins` for others) | The app sends `Origin: https://gazetrace.amplify.app`, the production site's own origin, so no new trusted origin was needed |
+| Backend rule 5: only the publishable key goes to clients; nothing that bypasses RLS | The repo is public, so nothing is committed. The web build emits `/backend-config.json` (URL plus publishable key, both already in the public JS bundle), and the app fetches it at first launch |
+| `backend-migrations-create.md`: schema changes are new migration files, written to run anywhere; never edit an applied one | `aws amplifygen3 local migration create --description "allow ios sources"` created `migrations/20261209092021_allow_ios_sources.sql`. A `DO` block drops the old `source` check by looking it up in the catalog, then adds one allowing `truedepth` and `touch` ([log](agent-toolkit-logs/migration-create-ios.log)) |
+| Critical rule 3: deploy `preview` first, production after checking | `deploy` → preview, verified with [ios-api-check-preview.log](agent-toolkit-logs/ios-api-check-preview.log), then `deploy -e production` → [ios-api-check-production.log](agent-toolkit-logs/ios-api-check-production.log) |
+
+```text
+$ aws amplifygen3 deploy                 # preview: 1 migration applied (allow_ios_sources) — deploy-preview-ios.log
+$ python3 scripts/ios-api-check.py https://preview-n3ee--gazetrace.amplify.app
+  backend-config.json 200 · sign-up 200 · sign-in 200 · token 200 · insert truedepth 201 · bogus source 400
+  list 200 · get 200 · anon 401 (no grant) · delete 204 · sign-out 200
+$ aws amplifygen3 deploy -e production   # production: 1 migration applied — deploy-production-ios.log
+$ python3 scripts/ios-api-check.py https://gazetrace.amplify.app   # same results, Origin = production site
+```
+`scripts/ios-api-check.py` replays the Swift client's HTTP calls with the same headers. `scripts/import-check.mjs` opens an iPhone JSON export in the deployed web History, and the report shows the TrueDepth extras ([screenshot](screenshots/14-web-opens-iphone-session.png)). Still on the free Basic plan: no Bedrock, no paid features, and no IAM access keys.

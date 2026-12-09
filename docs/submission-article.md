@@ -2,7 +2,7 @@
 
 *Category: **Social Good** (#social-good) · Built for the AWS Amplify "Amplify Your Ideas" competition*
 
-**Live app:** https://gazetrace.amplify.app · **Code:** <GITHUB_REPO_URL> · **Demo video:** <VIDEO_URL>
+**Live app:** https://gazetrace.amplify.app · **Code:** https://github.com/NikhithVasa/gazetrace · **Demo video:** <VIDEO_URL>
 
 ## The idea
 
@@ -36,7 +36,7 @@ Webcam eye tracking is good enough for line-level and roughly word-level analysi
 
 ## What's next
 
-- **A native iOS companion using ARKit face tracking.** Safari and other mobile browsers cannot access the iPhone's TrueDepth (Face ID) camera, so a web page on an iPhone falls back to the regular selfie camera. A small iOS app that uses ARKit's face and eye tracking (depth-based head pose plus per-eye gaze direction) should be considerably more accurate than any browser webcam approach. It would send the same gaze samples to the same Amplify backend, so the analysis and report would not change.
+- **Finish the iPhone companion on real hardware.** Safari can't use the iPhone's TrueDepth (Face ID) camera, so I started a native SwiftUI app in the same repo (`ios/`). It uses ARKit face tracking at 60 fps: each eye's gaze ray from the eye transforms and `lookAtPoint` is intersected with the screen plane, then a 13-point personal calibration and validation report accuracy in degrees. It adds blink rate and binocular metrics that a webcam can't give. The analysis is a Swift port that a test proves gives the same numbers as the TypeScript version, and sessions sync to the same Amplify Gen 3 backend, so they appear in web History. It builds and passes its tests in CI, but I haven't yet tuned it on a physical iPhone, which is the next step.
 - Reference ranges built from consented real-reader data, with age-appropriate norms.
 - Binocular coordination metrics and an oral-reading mode with speech timing.
 - Sharing a report with an eye-care professional through a private link.
@@ -48,7 +48,7 @@ Webcam eye tracking is good enough for line-level and roughly word-level analysi
 ## Links
 
 - Live app: https://gazetrace.amplify.app
-- Code (MIT): <GITHUB_REPO_URL>
+- Code (MIT): https://github.com/NikhithVasa/gazetrace
 - Demo video: <VIDEO_URL>
 
 #AWSAmplifyCompetition #social-good

@@ -27,6 +27,7 @@ At an eye exam, a reading test with an infrared tracker shows exactly where your
 - **Word-level analysis:** adaptive I-DT fixations, drift-corrected line assignment (stretch + chain), word snapping, regressions within a line, look-backs to earlier lines, return sweeps and skipped words.
 - **Clinical-style report:** animated scanpath replay (numbered fixation circles sized by duration, direction arrowheads, regressions in red, look-backs in orange, dashed return sweeps), a word dwell heat map, a Visagraph-style eye-movement recording chart, per-line and per-word tables, reading metrics against adult reference ranges, a plain-language summary, and PDF / PNG / JSON export.
 - **Accounts and history (Amplify Gen 3 backend):** email sign-in, sessions stored in managed Postgres behind owner-only row level security. **Guest mode** works with no account and no backend (localStorage).
+- **iPhone companion app with the TrueDepth (Face ID) camera** ([ios/](ios/README.md)): native SwiftUI + ARKit face tracking at 60 fps, per-eye gaze rays intersected with the screen plane, a 13-point personal calibration with validation in degrees, blink rate and binocular metrics, a distance guide, and the same passages, analysis (Swift port, cross-checked against the TypeScript pipeline in tests) and report. Optional sign-in to the same account, so iPhone sessions show up in web History. JSON exports open in the web report (**History → Open a session file**). *Built and tested in CI, but the ARKit path has not yet been run on a physical iPhone.*
 - **Demo replay** (`/demo`): a simulated reader with webcam-level noise run through the same pipeline, so judges can see a full report without a webcam. **Mouse simulation mode** (`/test?mode=mouse`) runs the whole flow without a camera.
 
 ## Tech
@@ -44,8 +45,15 @@ src/components/               calibration, validation, reading stage, scanpath, 
 src/pages/                    Home, TestFlow, Results, Demo, History
 src/lib/                      Amplify backend client, storage (local + cloud), export, demo
 scripts/screenshots.mjs       headless-Chrome screenshots of every view
+ios/                          native iPhone app (SwiftUI + ARKit TrueDepth) and GazeTraceKit Swift package (+ XCTests)
+.github/workflows/            CI: web tests + build; iOS XCTests on the Simulator + app builds (macos-latest)
 docs/                         architecture, article draft, video script, Agent Toolkit log
 ```
+
+## iPhone app
+
+See **[ios/README.md](ios/README.md)** for installing on your own iPhone with Xcode and a free Apple ID (Personal Team), and the TestFlight path.
+CI: [![iOS](https://github.com/NikhithVasa/gazetrace/actions/workflows/ios.yml/badge.svg)](https://github.com/NikhithVasa/gazetrace/actions/workflows/ios.yml) [![Web](https://github.com/NikhithVasa/gazetrace/actions/workflows/web.yml/badge.svg)](https://github.com/NikhithVasa/gazetrace/actions/workflows/web.yml)
 
 ## Run locally
 

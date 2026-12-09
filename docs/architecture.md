@@ -21,13 +21,27 @@ flowchart LR
     AUTH --- API --- PG
   end
 
+  subgraph iPhone["iPhone app (SwiftUI, on device)"]
+    TD["TrueDepth camera<br/>ARKit face tracking, 60 fps"] --> RAY["Eye transforms + lookAtPoint<br/>→ gaze rays ∩ screen plane<br/>(ppi + camera offset per device)"]
+    RAY --> IRR["Ridge regression (13-pt calibration,<br/>5-pt validation in degrees) + One Euro"]
+    TD --> BL["Blink blend shapes<br/>blink rate · per-eye points"]
+    IRR --> IREC["Recorder (passage coordinates)"]
+    BL --> IREC
+    IREC --> KIT["GazeTraceKit<br/>Swift port of the analysis pipeline"]
+    KIT --> IUI["Report: scanpath · heat map · metrics<br/>PDF / PNG / JSON (web schema)"]
+    IREC --> DOCS[(Documents/Sessions<br/>guest mode)]
+  end
+
   GH["GitHub repo"] -- "aws amplifygen3 deploy / git push" --> CDN
+  CDN -- "backend-config.json (URL + publishable key)" --> iPhone
+  IUI -- "signed-in save: /auth (Better Auth) + /rest (JWT, RLS)" --> API
+  IUI -. "JSON export → web History import" .-> UI
   CDN -- "index.html + JS" --> Browser
   UI -- "signed-in save (JWT, owner-only RLS)" --> API
   UI -- "sign in / sign up" --> AUTH
 ```
 
-**Data flow.** Video frames never leave the device. Only derived gaze samples (timestamp, x, y, valid), the word layout and the calibration quality are saved — in `localStorage` for guests, or in Postgres (through the Amplify Data API) for signed-in users. Every row is owner-only through row level security (`migrations/*_create_reading_sessions.sql`).
+**Data flow.** Video frames never leave the device (browser or iPhone). Only derived gaze samples (timestamp, x, y, valid), the word layout and the calibration quality are saved — in `localStorage` for guests, or in Postgres (through the Amplify Data API) for signed-in users. Every row is owner-only through row level security (`migrations/*_create_reading_sessions.sql`).
 
 ## Analysis pipeline (src/analysis)
 
@@ -43,3 +57,8 @@ flowchart LR
 | Plain-language summary | `summary.ts` | rule-based, offline, compared to coarse adult reference ranges |
 
 `simulate.ts` generates realistic synthetic readers (fixation durations, skipping of short words, regressions, return-sweep undershoot, blinks, webcam noise, vertical drift, and a scripted look-back) for tests and the no-webcam demo.
+
+
+## iPhone app (ios/)
+
+`ios/GazeTraceKit` is a dependency-free Swift package with the same pipeline as `src/analysis` and `src/gaze`. Its 22 XCTests mirror the web tests. The Swift suite also writes `ios/fixtures/ios-session.json`, and `src/lib/session.test.ts` checks that the TypeScript pipeline gets identical fixations, return sweeps, regressions and WPM from that file. The app (`ios/GazeTrace`) talks to the same Amplify Gen 3 backend over HTTPS: `POST /auth/sign-in/email` (session cookie), `GET /auth/token` (short-lived JWT), and `POST/GET/DELETE /rest/reading_sessions` with the publishable `apikey` and the Bearer JWT, so owner-only RLS applies exactly as on the web. Migration `*_allow_ios_sources.sql` adds the `truedepth` and `touch` sources.
