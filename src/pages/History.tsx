@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { analyze } from '../analysis/analyze'
-import { deleteCloud, deleteLocal, listCloud, listLocal, type CloudRow } from '../lib/storage'
+import { deleteCloud, deleteLocal, listCloud, listLocal, saveLocal, type CloudRow } from '../lib/storage'
+import { parseSessionJson } from '../lib/session'
 import { useAuth } from '../lib/auth'
 import { backendConfigured } from '../lib/backend'
 
@@ -9,6 +10,17 @@ export function History() {
   const { user } = useAuth()
   const [local, setLocal] = useState(listLocal())
   const [cloud, setCloud] = useState<CloudRow[]>([])
+  const [importError, setImportError] = useState('')
+  const nav = useNavigate()
+  async function importFile(f: File | undefined) {
+    if (!f) return
+    try {
+      const s = parseSessionJson(await f.text())
+      saveLocal(s)
+      setLocal(listLocal())
+      nav(`/results/${s.id}`)
+    } catch (e) { setImportError((e as Error).message) }
+  }
   useEffect(() => { if (user) listCloud().then(setCloud) }, [user])
 
   return (
@@ -16,6 +28,11 @@ export function History() {
       <div>
         <h1>History</h1>
         <p className="muted">Compare sessions over time — useful for tracking reading practice or vision-therapy exercises.</p>
+        <label className="btn small ghost" style={{ cursor: 'pointer' }}>
+          Open a session file (.json from the web or iPhone app)
+          <input type="file" accept="application/json,.json" data-testid="import-json" style={{ display: 'none' }} onChange={(e) => importFile(e.target.files?.[0])} />
+        </label>
+        {importError && <p className="small" style={{ color: '#c0392b' }}>{importError}</p>}
       </div>
       {user && (
         <div className="card">

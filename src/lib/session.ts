@@ -8,15 +8,42 @@ export interface CalibrationQuality {
   points: number
 }
 
+export interface IOSExtras {
+  device: string
+  frameRate: number
+  orientation: string
+  eyeSamples: { t: number; lx: number; ly: number; rx: number; ry: number; valid: boolean; d: number }[]
+  blinks: { start: number; end: number }[]
+}
+
+export const SOURCE_LABEL: Record<string, string> = {
+  webcam: 'Webcam eye tracking',
+  mouse: 'Mouse simulation',
+  demo: 'Demo recording (simulated reader)',
+  truedepth: 'iPhone TrueDepth (Face ID camera) eye tracking',
+  touch: 'iPhone touch simulation',
+}
+
+/** Accept a bare session or the raw-data export ({ session, metrics, ... }) from web or iOS. */
+export function parseSessionJson(text: string): Session {
+  const o = JSON.parse(text)
+  const s = (o && o.session && o.session.layout ? o.session : o) as Session
+  if (!s || !s.layout || !Array.isArray(s.layout.words) || !Array.isArray(s.samples) || !s.passage) throw new Error('Not a GazeTrace session file')
+  return { ...s, id: s.id || 'imp' + Date.now().toString(36), calibration: s.calibration ?? null }
+}
+
 export interface Session {
   id: string
   createdAt: string
   passage: { id: string; title: string; level: string }
   layout: Layout
   samples: GazeSample[]
-  source: 'webcam' | 'mouse' | 'demo'
+  /** truedepth = iPhone Face ID camera (ARKit) from the iOS app; touch = iOS finger simulation */
+  source: 'webcam' | 'mouse' | 'demo' | 'truedepth' | 'touch'
   calibration: CalibrationQuality | null
   comprehension?: { correct: number; total: number }
+  /** extras recorded by the iOS TrueDepth app (ignored by the analysis) */
+  ios?: IOSExtras
   /** set when stored in the cloud */
   cloudId?: number
 }

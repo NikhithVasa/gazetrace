@@ -25,3 +25,13 @@ dist-ssr
 
 .secrets/
 /amplify.local.json
+
+# iOS / Swift
+ios/**/.build/
+ios/**/.swiftpm/
+ios/*.xcodeproj/
+ios/**/xcuserdata/
+ios/**/DerivedData/
+*.ipa
+*.mobileprovision
+*.p12

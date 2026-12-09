@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { analyze } from '../analysis/analyze'
 import { ADULT_REFERENCE, band, plainSummary } from '../analysis/summary'
-import type { Session } from '../lib/session'
+import { SOURCE_LABEL, type Session } from '../lib/session'
 import { download, exportPdf, reportPng } from '../lib/exportReport'
 import { ScanpathView, type ScanpathOptions } from './ScanpathView'
 import { EyeTrace } from './EyeTrace'
@@ -94,7 +94,7 @@ export function Report({ session, actions }: { session: Session; actions?: React
               <div className="eyebrow">Reading eye-movement report</div>
               <h2 style={{ margin: '6px 0 4px' }}>{session.passage.title} <span className="muted" style={{ fontWeight: 500, fontSize: 16 }}>· {session.passage.level}</span></h2>
               <div className="muted small">
-                {new Date(session.createdAt).toLocaleString()} · {session.source === 'demo' ? 'Demo recording (simulated reader)' : session.source === 'mouse' ? 'Mouse simulation' : 'Webcam eye tracking'} · {m.wordCount} words · {m.readingTimeSec.toFixed(1)} s
+                {new Date(session.createdAt).toLocaleString()} · {SOURCE_LABEL[session.source] ?? session.source} · {m.wordCount} words · {m.readingTimeSec.toFixed(1)} s
               </div>
             </div>
             <div className="row">
@@ -157,7 +157,13 @@ export function Report({ session, actions }: { session: Session; actions?: React
           <div className="card">
             <h3>What this pattern means</h3>
             <ul className="summary">{summary.map((s, k) => <li key={k}>{s}</li>)}</ul>
-            <div className="notice">Educational screening aid, not a medical device or diagnosis. Webcam eye tracking is far less precise than clinical infrared trackers (typically 1.5–4° vs 0.5°). Talk to an optometrist or reading specialist about any concern.</div>
+            {session.ios && (
+            <div className="notice" data-testid="ios-extras">
+              Recorded on {session.ios.device} with the TrueDepth camera at {Math.round(session.ios.frameRate)} fps ({session.ios.orientation}).{' '}
+              {session.ios.blinks.length} blinks in {m.readingTimeSec.toFixed(0)} s ({(session.ios.blinks.length / Math.max(m.readingTimeSec / 60, 1 / 60)).toFixed(1)}/min).
+            </div>
+          )}
+          <div className="notice">Educational screening aid, not a medical device or diagnosis. Webcam eye tracking is far less precise than clinical infrared trackers (typically 1.5–4° vs 0.5°). Talk to an optometrist or reading specialist about any concern.</div>
           </div>
           <div className="card">
             <h3>Per-line breakdown</h3>
